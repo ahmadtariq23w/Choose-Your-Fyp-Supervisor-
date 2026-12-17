@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Find Your FYP Supervisor: UET KSK ChemE</title>
+<style>
+:root{--bg:#e8eef0;--card:#fff;--ink:#14323b;--hi:#f2a900;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0f2228;--card:#17313a;--ink:#e5f1f3}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:20px}
+.c{background:var(--card);border-radius:12px;padding:16px;margin:12px 0}
+h2,h3{margin:0 0 8px}small{display:block;opacity:.75}a{color:inherit;margin-right:14px}
+button{font:inherit;width:100%;margin:5px 0;padding:11px;border:2px solid currentColor;border-radius:8px;background:none;color:inherit;cursor:pointer}
+button:hover,button:focus-visible{background:var(--hi);color:#14323b}
+progress{width:100%;accent-color:var(--hi)}
+</style></head><body><main>
+<h1>Find your FYP supervisor</h1>
+<p>Chemical, Polymer and Composite Materials Engineering, UET New Campus</p>
+<div id="box"></div></main>
+<script>
+const Q={sim:"Process modelling and simulation (Aspen, Python)?",safety:"Process safety and risk assessment?",water:"Water and wastewater treatment?",energy:"Energy systems, storage or power-to-X?",bio:"Biofuels and biomass?",poly:"Polymers and composites?",cat:"Catalysts and reaction experiments?",electro:"Electrochemistry?",image:"Image processing?",env:"Environment and emissions?"};
+const P=id=>"https://staff.uet.edu.pk/profile/"+id;
+const PG="https://admission.uet.edu.pk/uploads/downloads/f6e8991b-5335-4eda-a582-b498c2e05d55.pdf";
+// name, tags, published interests, source, needs checking
+const T=[
+["Dr. Asif Nadeem Tabish","water sim energy electro","Water treatment, process design and simulation, sustainable energy conversion, electrochemistry",PG],
+["Dr. Izzat Iqbal Cheema","sim energy","Energy and process systems, model-based design, power-to-ammonia, thermal storage","https://scholar.google.com/citations?user=XmlBDmMAAAAJ"],
+["Dr. Muhammad Imran Rashid","safety env energy","Process safety and risk assessment, environment, energy",PG],
+["Dr. Hamayoun Mahmood","poly bio","Ionic liquids, lignocellulose biorefinery, biocomposites",P(1204)],
+["Dr. Zohaib Atiq Khan","sim image","Modelling and simulation, image processing",PG],
+["Dr. Muhammad Irfan","safety env bio","Process safety, greenhouse gas mitigation, bioenergy, microbial EOR",PG,1],
+["Dr. Muhammad Sulaiman","poly","Biocomposites, polymers, nanoindentation","https://www.researchgate.net/institution/University-of-Engineering-and-Technology-Lahore/members/14"],
+["Mr. Ansar Javaid","cat bio","Heterogeneous catalysts, biodiesel, enhanced oil recovery","https://www.uet.edu.pk/faculties/facultiesinfo/facultyinfo?fac_id=1319",1],
+["Muhammad Raashid","water cat","Co-authored work on photocatalysis and catalytic ozonation of water",P(701),1]];
+const UNKNOWN="Dr. Zia and Ahmed Hassam: no research interests confirmed yet. Ask them directly.";
+let i,score;const box=document.getElementById("box"),keys=Object.keys(Q);
+const el=(tag,text,to=box)=>{const e=document.createElement(tag);e.textContent=text;to.append(e);return e};
+function ask(){box.innerHTML="";if(i==keys.length)return show();
+const p=el("progress","");p.max=keys.length;p.value=i;
+el("h2","Would you enjoy an FYP on: "+Q[keys[i]]);
+[["Love it",2],["Maybe",1],["Not for me",0]].forEach(([t,v])=>el("button",t).onclick=()=>{score[keys[i++]]=v;ask()})}
+function show(){
+const r=T.map(t=>{const g=t[1].split(" ");const s=g.reduce((a,k)=>a+score[k],0)/(2*Math.sqrt(g.length));return{t,s,m:g.filter(k=>score[k]==2)}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,3);
+el("h2",r.length?"Talk to these first":"No match. Try again and pick at least one topic.");
+r.forEach(({t:[n,,d,src,chk],m})=>{const c=el("div","");c.className="c";el("h3",n,c);el("div",d,c);
+if(m.length)el("small","Matches your picks: "+m.map(k=>Q[k].replace("?","")).join("; "),c);
+if(chk)el("small","Please confirm these interests with the teacher.",c);
+[["Source",src],["Search LinkedIn","https://www.linkedin.com/search/results/people/?keywords="+encodeURIComponent(n.replace(/^(Dr\.|Mr\.) /,"")+" UET Lahore")]].forEach(([l,u])=>{const a=el("a",l,c);a.href=u;a.target="_blank";a.rel="noopener"})});
+el("p",UNKNOWN);el("p","Research match only. Check that the teacher is taking FYP students this year.");
+el("button","Start again").onclick=start}
+function start(){i=0;score={};ask()}start();
+</script></body></html>
